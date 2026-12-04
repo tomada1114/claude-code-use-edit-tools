@@ -21,6 +21,9 @@ QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
 # A redirect into a file. 2>/dev/null, >&2, &>... and >(...) do not count.
 FILE_REDIRECT = re.compile(r"(?<![0-9&>])>>?(?![&(])\s*(?!/dev/)[^\s|;&<>()]")
 SEGMENT_SPLIT = re.compile(r"\|\|?|&&|;|\n|&")
+# A redirection operator with its target word, so the target is not taken
+# for a script path: <<'EOF', << EOF, <<< "...", 2>&1, > /dev/null, < in.txt
+REDIRECTION = re.compile(r"\d*(?:<<<|<<-?|&>>?|>>|>&|<&|[<>])\s*(?:''|[^\s|;&<>()]+)?")
 
 INTERPRETERS = {
     # name pattern: flag that takes inline code
@@ -34,6 +37,7 @@ WRITE_APIS = {
     "python": re.compile(
         r"(?<!stdout)(?<!stderr)\.write(?:_text|_bytes)?\("
         r"|\bopen\((?:[^()\n]|\([^()\n]*\))*?,\s*['\"](?:[rwax]b?\+|[wax]b?|b[wax])['\"]"
+        r"|\.open\(\s*['\"](?:[rwax]b?\+|[wax]b?|b[wax])['\"]"
         r"|\bmode\s*=\s*['\"][wax]"
         r"|\bshutil\.(?:copy\w*|move)\("
         r"|\bos\.(?:rename|replace)\("
@@ -75,7 +79,7 @@ def split_heredocs(cmd):
 def inline_interpreters(shell):
     """Names of interpreters that run code given inline or on stdin."""
     found = set()
-    for segment in SEGMENT_SPLIT.split(shell):
+    for segment in SEGMENT_SPLIT.split(REDIRECTION.sub(" ", shell)):
         words = segment.split()
         for i, word in enumerate(words):
             word = word.rsplit("/", 1)[-1]
@@ -85,7 +89,7 @@ def inline_interpreters(shell):
                 args = words[i + 1 :]
                 if any(code_flag.match(a) for a in args):
                     found.add(name)
-                elif not [a for a in args if not a.startswith(("-", "<", ">"))]:
+                elif not [a for a in args if not a.startswith("-")]:
                     found.add(name)  # no script file: code arrives on stdin
     return found
 

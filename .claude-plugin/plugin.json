@@ -1,6 +1,6 @@
 {
   "name": "use-edit-tools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sends file writes made through Bash (heredoc redirects, inline Python/Node/Ruby/Perl, tee, sed -i) back to the Write and Edit tools.",
   "author": {
     "name": "tomada"
