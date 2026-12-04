@@ -1,0 +1,11 @@
+{
+  "name": "use-edit-tools",
+  "version": "0.1.0",
+  "description": "Sends file writes made through Bash (heredoc redirects, inline Python/Node/Ruby/Perl, tee, sed -i) back to the Write and Edit tools.",
+  "author": {
+    "name": "tomada"
+  },
+  "repository": "https://github.com/tomada1114/claude-code-use-edit-tools",
+  "license": "MIT",
+  "keywords": ["hooks", "auto-mode", "edit", "write", "bash"]
+}

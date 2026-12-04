@@ -1,0 +1,14 @@
+{
+  "name": "use-edit-tools",
+  "owner": {
+    "name": "tomada"
+  },
+  "description": "A single PreToolUse hook that steers Claude Code from Bash file writes to the Write and Edit tools.",
+  "plugins": [
+    {
+      "name": "use-edit-tools",
+      "source": "./",
+      "description": "Sends file writes made through Bash (heredoc redirects, inline Python/Node/Ruby/Perl, tee, sed -i) back to the Write and Edit tools."
+    }
+  ]
+}
